@@ -1,26 +1,133 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("/fonts/plus-jakarta-sans.ttf") format("truetype");
+  font-weight: 200 800;
+  font-display: swap;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--canvas);
+  --color-paper: var(--paper);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-blue: var(--blue);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@theme {
+  --color-brand: #0048bd;
+  --color-night: #17191d;
+
+  --font-extra: "Plus Jakarta Sans", sans-serif;
+  --font-jakarta-bold: "Plus Jakarta Sans", sans-serif;
+  --font-jakarta-semibold: "Plus Jakarta Sans", sans-serif;
+  --font-jakarta-regular: "Plus Jakarta Sans", sans-serif;
+  --font-inter-regular: "Inter", sans-serif;
+  --font-inter-medium: "Inter", sans-serif;
+  --font-inter-semibold: "Inter", sans-serif;
+
+  --animate-enter: enter 0.65s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-float: float 5s ease-in-out infinite;
+  --animate-beacon: beacon 2.6s ease-out infinite;
+  --animate-marquee: marquee 34s linear infinite;
+
+  @keyframes enter {
+    from { opacity: 0.55; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes float {
+    50% { transform: translateY(-7px) rotate(8deg); }
+  }
+  @keyframes beacon {
+    0% { box-shadow: 0 0 #4187e980; }
+    65%, to { box-shadow: 0 0 0 8px #4187e900; }
+  }
+  @keyframes marquee {
+    to { transform: translate(-50%); }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  [data-theme="light"] {
+    --canvas: #f7f7f5;
+    --paper: #fff;
+    --soft: #ebebe8;
+    --line: #dededa;
+    --ink: #17191d;
+    --muted: #5d6065;
+    --blue: #0048bd;
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --canvas: #1c1e22;
+    --paper: #24272c;
+    --soft: #30343b;
+    --line: #41464e;
+    --ink: #f7f7f5;
+    --muted: #c4c5c8;
+    --blue: #8db8ff;
+  }
+  .font-extra { font-weight: 800; }
+  .font-jakarta-bold { font-weight: 700; }
+  .font-jakarta-semibold { font-weight: 600; }
+  .font-inter-medium { font-weight: 500; }
+  .font-inter-semibold { font-weight: 600; }
+  :where(a, button, input, select, textarea, summary):focus-visible {
+    outline: 2px solid;
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+}
+
+@keyframes scroll-rise {
+  from { translate: 0 22px; }
+  to { translate: 0; }
+}
+@keyframes skill-grow {
+  from { scale: 0.2 1; }
+  to { scale: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.28s;
+  }
+  @supports (animation-timeline: view()) and (animation-range: entry 0% entry 60%) {
+    .reveal {
+      animation: cubic-bezier(0.22, 0.7, 0.35, 1) both scroll-rise;
+      animation-timeline: view();
+      animation-range: entry 0% entry var(--reveal-end, 60%);
+    }
+    .reveal:is(:focus-visible, :has(:focus-visible)) { animation: none; }
+    @media (min-width: 768px) {
+      .reveal-stagger > .reveal:nth-child(2n) { --reveal-end: 78%; }
+    }
+    .skill-grow {
+      animation: ease-out both skill-grow;
+      animation-timeline: view();
+      animation-range: entry cover 22%;
+    }
+  }
 }
